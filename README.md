@@ -35,3 +35,26 @@ for(let i=0;i<3;i++) for(let k=0;k<8;k++){
 The signal health indicator is a similarity score for the selected cycle. It equals 100 times the observed fraction divided by (1 + RMS deviation from reference / reference standard deviation). It does not predict physical failure. Simulation comparisons use the uncorrupted cycle. CSV comparisons use the first cycle as a reference because true values are unknown.
 
 The PDF report includes the current cycle chart and diagnosis. Preview reconstruction before downloading to include the estimate. The text report includes the complete readings. Both files are created locally in the browser.
+
+## External evaluation on hydraulic recordings
+Source: N. Helwig, E. Pignanelli and A. Schütze (2015), [Condition monitoring of hydraulic systems](https://doi.org/10.24432/C5CW21), UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The replay contains averaged PS1 samples from one-based rows 212–215. It can mask three samples on a separate copy.
+
+Download the [original ZIP](https://archive.ics.uci.edu/static/public/447/condition+monitoring+of+hydraulic+systems.zip). With Python 3 and Node 18+ installed, run the following from the repository. No extra packages are needed.
+
+~~~sh
+python validate.py path/to/dataset.zip
+~~~
+
+The script runs the classifier from index.html, with no model retraining on UCI data. It keeps consecutive stable runs with identical component profiles, takes disjoint groups of four and discards leftover cycles in each run. Each 60-second PS1, PS2, FS1 and FS2 recording is averaged into 64 consecutive time bins and rounded to six decimal places. There are 290 groups across time, each evaluated on four channels. Cycle 1 is the reference. Each of seven interventions is applied separately to cycle 3 (seed 447). Amplitudes range from 0.3 to 2 reference standard deviations, with random sign. Gap and freeze durations are 3 and 12 bins respectively. The seven copies are correlated.
+
+| Measure | Result |
+|---|---:|
+| Correct label given target cycle | 6,315 / 8,120 |
+| Correct automatic cycle | 7,046 / 8,120 |
+| Both correct | 5,857 / 8,120 |
+| Uncertain on target cycle | 1,092 / 8,120 |
+| Unmodified cycles flagged | 1,228 / 3,480 |
+| Unmodified cycles uncertain | 1,891 / 3,480 |
+| Unmodified cycles called healthy | 361 / 3,480 |
+
+Uncertainty counts as a miss. The source describes equipment states, not sensor-fault ground truth. Unmodified alerts cannot be interpreted as a verified false-positive rate. FS2 is particularly challenging (594 / 2,030 correct end to end). These results support exploratory review only. Never replace measurements automatically.

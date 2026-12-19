@@ -64,11 +64,18 @@ th:first-child,td:first-child{text-align:left}
 #explain{font-size:13px}#ranking .row{margin:6px 0}
 #cycles{margin:14px 0;padding:14px}#cycles select{max-width:100%}
 #cycles small{display:block;margin:6px 0}
+
+#field{margin:18px 0}#field h2{font-size:23px;margin:8px 0}#field a{color:var(--mint)}
+#field table{width:100%;border-collapse:collapse;font-size:13px}#field .stats{margin-bottom:18px}
+#field strong{color:var(--mint)}#field .caution,#rigInfo{padding:12px 15px;background:#2e2520;color:#ffd5b0;border-left:3px solid #ff9477;border-radius:6px}
+#field details{margin:14px 0;padding:12px}#field summary{font-size:14px}#field small{display:block;margin-top:12px}
+@media(max-width:600px){#field .stats{grid-template-columns:1fr;gap:10px}#field table{font-size:11px}#field th,#field td{padding:7px 2px}}
 </style>
 <header><nav><b><svg width="32" height="35" viewBox="0 0 32 35" fill="none" stroke="#53e6c2" stroke-width="2.4"><path d="M16 2L30 7V16Q30 26 16 33Q2 26 2 16V7Z"/><path d="M5 17H11L14 11L18 23L21 17H27"/></svg>SignalGuard <em>AI</em></b><label>Workspace</label>
 <a href="#home" class=current><svg viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
 <a href="#monitor"><svg viewBox="0 0 24 24"><path d="M1 12H6L10 3L14 21L18 12H23"/></svg>Signal lab</a>
 <a href="#metrics"><svg viewBox="0 0 24 24"><path d="M3 21H22M6 17V10M12 17V3M18 17V7"/></svg>Model results</a>
+<a href="#field"><svg viewBox="0 0 24 24"><path d="M3 19H21M5 16L9 5L14 14L20 8"/></svg>Rig tests</a>
 <a href="#format" onclick="$('format').open=true"><svg viewBox="0 0 24 24"><path d="M5 2H15L20 7V22H5ZM9 11H16M9 15H16"/></svg>CSV guide</a>
 <div class=actions><small>Processed on this device &nbsp;</small><button onclick="$('file').click()">↑ Import CSV</button><input hidden id=file type=file accept=".csv,text/csv"><button class=primary onclick="report()">↓ Data report</button><button onclick="downloadPDF()">↓ PDF report</button></div></nav></header>
 <main><div id=home><canvas id=art aria-hidden=true></canvas>
@@ -78,7 +85,7 @@ th:first-child,td:first-child{text-align:left}
 <div id=monitor><section id=guide hidden><div class=row><div><div id=step class=tag></div><p id=instruction></p></div><div class=actions><button onclick="endTour()">Exit</button><button class=primary id=demoNext></button></div></div></section>
 <div class="row hero"><div><div class=tag id=mode>● Simulation</div><h1>Signal lab</h1><small id=sub></small></div><div class=actions><div id=health></div><select id=sensor aria-label=Sensor><option>Temperature</option><option>Pressure</option><option>Vibration</option></select><button id=play>▶ Run live</button><button id=reset>↺ Reset</button></div></div>
 <div id=err role=alert></div>
-<section id=cycles hidden><div class=row><h2>Cycle review</h2><select id=cycle aria-label="Select a cycle"></select></div><small id=summary></small></section>
+<section id=cycles hidden><div class=row><h2>Cycle review</h2><select id=cycle aria-label="Select a cycle"></select></div><small id=summary></small><p id=rigInfo></p></section>
 <div class=grid><section><div class=row><h2 id=title>Signal monitor</h2><div class=tabs><button id=time class=active>Waveform</button><button id=freq>Spectrum</button></div></div>
 <canvas id=chart aria-label="Measured signal compared with expected signal"></canvas><output id=readout>Move across the chart to inspect readings</output>
 <div class=legend><span style="--c:#53e6c2">Measured</span><span style="--c:#9baaff">Reference</span><span style="--c:#ff9477" id=bad>Flagged block</span><span style="--c:#ffe294" id=good hidden>Estimate</span></div>
@@ -88,7 +95,18 @@ th:first-child,td:first-child{text-align:left}
 <div class=pair><article><label>Before · measured</label><canvas id=before></canvas><small id=rawError></small></article><article><label>After · estimated</label><canvas id=after></canvas><small id=fixedError></small></article></div>
 <small id=note></small></section><section id=lab><div class=row><h2>Fault injection</h2><div class=actions><label for=power>Severity</label><input type=range min=1 max=5 value=3 id=power><em id=level></em></div></div><p>Choose a fault to inject into the third cycle. The classifier sees only the readings.</p><div class=actions id=choices></div></section>
 </div><section id=metrics><div class=tag>Synthetic stress test</div><h2>Model results</h2><div class=stats id=scores></div><p id=bench></p><details><summary>Results by class</summary><table><thead><tr><th>Class</th><th>Prior hits</th><th>New hits</th><th>Unsure</th></tr></thead><tbody id=classes></tbody></table></details>
-<p>The 31 trees train on 2,000 synthetic sine mixtures. The stress test uses triangle waves with a harmonic, short gaps, partial freezes and variable noise. Field performance is unknown. Signal health measures similarity to the first cycle. We divide 100 times the fraction of available readings by one plus the RMS deviation divided by the reference standard deviation. A low score can also reflect a genuine process change.</p></section>
+<p>The 31 trees train on 2,000 synthetic sine mixtures. The stress test uses triangle waves with a harmonic, short gaps, partial freezes and variable noise. See Rig tests for an evaluation on real recordings with injected faults. Signal health measures similarity to the first cycle. We divide 100 times the fraction of available readings by one plus the RMS deviation divided by the reference standard deviation. A low score can also reflect a genuine process change.</p></section>
+<section id=field><div class=tag>UCI hydraulic test rig · external evaluation</div><h2>Real readings, injected faults</h2>
+<p>We tested the unchanged model on two pressure and two flow channels. Each 60-second cycle was averaged into 64 bins. The rig labels describe equipment conditions, so we added seven known faults to separate copies of cycle 3.</p>
+<div class=stats><div><label>Trials</label><strong>8,120</strong></div><div><label>Given the cycle</label><strong>77.8%</strong></div><div><label>Located + classified</label><strong>72.1%</strong></div></div>
+<p>The model identified 6,315 faults when given the affected cycle. Automatic selection found the correct cycle 7,046 times. Both steps succeeded in 5,857 trials. Uncertain results count as misses.</p>
+<p class=caution><b>Unchanged readings</b><br>Of 3,480 unmodified comparisons, 1,228 were flagged, 1,891 were uncertain and 361 were classified as healthy. Sensor faults were not independently labeled. These flags require review, especially on flow channel FS2.</p>
+<div class=actions><button class=primary onclick="replayRig(false)">Replay original PS1</button><button onclick="replayRig(true)">Replay with a gap</button></div>
+<small>Replay uses the first eligible group, source rows 212–215. The gap removes samples 153–155 from a copy. Reset returns to simulation.</small>
+<details><summary>Results by channel and fault</summary><p>Class measures the correct label on the target cycle. Both requires correct automatic selection and label. Unsure counts abstentions on the target cycle.</p>
+<table><thead><tr><th>Channel</th><th>Trials</th><th>Class</th><th>Both</th><th>Unsure</th></tr></thead><tbody><tr><td>PS1</td><td>2030</td><td>93.8%</td><td>90.2%</td><td>98</td></tr><tr><td>PS2</td><td>2030</td><td>81.7%</td><td>79.7%</td><td>51</td></tr><tr><td>FS1</td><td>2030</td><td>93.4%</td><td>89.4%</td><td>106</td></tr><tr><td>FS2</td><td>2030</td><td>42.1%</td><td>29.3%</td><td>837</td></tr></tbody></table><br><table><thead><tr><th>Fault</th><th>Trials</th><th>Class</th><th>Both</th><th>Unsure</th></tr></thead><tbody><tr><td>Spike</td><td>1160</td><td>59.6%</td><td>57.3%</td><td>200</td></tr><tr><td>Drift</td><td>1160</td><td>73.4%</td><td>69.9%</td><td>248</td></tr><tr><td>Gap</td><td>1160</td><td>100.0%</td><td>84.4%</td><td>0</td></tr><tr><td>Freeze</td><td>1160</td><td>100.0%</td><td>92.9%</td><td>0</td></tr><tr><td>Noise</td><td>1160</td><td>76.0%</td><td>70.4%</td><td>194</td></tr><tr><td>Offset</td><td>1160</td><td>60.7%</td><td>59.1%</td><td>252</td></tr><tr><td>Intermittent</td><td>1160</td><td>74.7%</td><td>70.9%</td><td>198</td></tr></tbody></table>
+<p>290 non-overlapping groups of four consecutive stable cycles with identical component settings, across four channels. Each group is reused for seven injections. These trials are correlated. The benchmark does not measure accuracy on naturally occurring sensor failures.</p></details>
+<small>Adapted from Helwig, Pignanelli &amp; Schütze (2015), <a href="https://doi.org/10.24432/C5CW21">Condition monitoring of hydraulic systems</a>, UCI, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/ayush206ai/signalguard-ai/blob/main/validate.py">Reproduce the evaluation</a></small></section>
 <details id=format><summary>CSV guide &amp; sample file</summary><p>Import 256 to 8,192 readings in complete 64-sample cycles. Use one numeric column or time,value with an optional header. Use NA for missing readings. The first cycle must be healthy and varied. Later cycles must repeat the same pattern at the same rate. The lab selects the highest scoring cycle first. Use Cycle review to inspect others. Frequencies use cycles per sample.</p><p>Each reconstruction uses the median of the other cycles at each sample position to estimate the flagged block. Real process changes can resemble faults. Verify against independent measurements. Synthetic test scores do not establish field accuracy.</p><button onclick="sample()">Download sample CSV</button></details>
 <footer>SignalGuard AI &nbsp; / &nbsp; Experimental sensor diagnostics · No hardware required</footer></main>
 <script>
@@ -230,6 +248,15 @@ const acc=accuracy(1),f1=avg(names.map((_,k)=>2*tests.filter(([a,b])=>a===k&&b==
 $('bench').textContent='Same 800 synthetic cycles, 100 per class. Previous 9-neighbor model: '+accuracy(2).toFixed(2)+'% correct. Current system: '+tests.filter(t=>t[0]===t[1]).length+' correct, '+tests.filter(t=>t[1]<0).length+' uncertain and '+tests.filter(t=>t[1]>=0&&t[0]!==t[1]).length+' incorrect. Uncertain cases count as misses. This tests classification of a given cycle, not automatic cycle selection.'
 </script>
 <script>
+const rigValues=[168.316344,189.77883,189.820851,189.805426,189.807419,189.766702,189.748085,189.786383,189.769785,189.808617,171.698404,141.486702,141.40914,141.459894,141.422979,141.37234,141.338172,141.36117,141.352447,141.351277,149.186344,151.473936,151.363298,151.322128,151.250645,151.348085,151.288936,151.298617,151.233226,151.232979,151.281915,172.115426,188.773118,188.735426,188.76234,188.745213,188.72,188.726489,188.743936,188.690745,188.737312,188.739787,188.715638,188.665319,188.60129,188.654787,188.675957,188.693723,188.681935,188.654362,188.669574,188.683617,188.636344,188.702021,188.617553,188.671809,188.657312,188.66117,188.64117,188.628298,188.64871,188.685213,188.646915,188.645851,189.402043,189.757766,189.790745,189.75383,189.8,189.793936,189.800426,189.746702,189.781935,189.784255,169.96617,142.133085,138.050538,136.624787,136.688617,137.130851,137.593763,137.533617,138.290851,138.521809,147.273226,151.378085,151.301064,151.534574,151.440323,151.434043,151.448404,151.301809,151.251613,151.450957,151.362766,159.517553,161.06828,161.122447,161.08383,161.165957,161.032366,161.006702,161.137872,161.216915,161.187204,159.130532,152.036596,151.677021,151.665054,151.431383,151.557128,151.656064,151.548172,151.676064,151.467234,151.529255,147.219677,145.849574,145.901383,145.763936,145.906022,145.828936,145.873298,145.905426,145.746237,145.925106,145.861809,145.821596,169.837957,189.750319,189.791383,189.771489,189.721183,189.755532,189.716596,189.747128,189.707742,189.774894,170.507234,140.632021,140.621183,140.75,140.571596,140.552447,140.331935,140.285426,140.179574,140.110638,148.161935,151.421383,151.448404,151.271915,151.436237,151.480638,151.435319,151.397979,151.473226,151.381809,151.454894,159.893298,161.032581,160.946596,160.943723,160.902766,160.81871,160.761277,160.754149,160.580426,160.555161,158.750638,151.537766,151.745851,151.612043,151.605957,151.439894,151.481702,151.407634,151.497766,151.615426,151.603298,147.571183,146.35,146.125638,146.194468,146.517634,146.28617,146.479787,146.574468,146.733656,146.686383,146.811277,146.792021,168.211075,189.725851,189.767128,189.747766,189.787419,189.739468,189.73383,189.761915,189.805376,189.781596,171.218617,141.487766,141.499355,141.475745,141.529468,141.456277,141.501613,141.533085,141.553511,141.486064,149.368602,151.952128,151.592021,151.682553,151.651075,151.51,151.627872,151.430213,151.455591,151.467766,151.477447,171.996702,188.735806,188.718404,188.755638,188.704468,188.725591,188.701596,188.694255,188.648298,188.726237,188.674149,188.673298,188.68266,188.647634,188.638936,188.669787,188.649681,188.65914,188.645532,188.613617,188.639787,171.964839,148.052234,147.167766,147.000319,146.659677,146.608936,146.602872,146.550851,146.551613,146.597872,146.50766,146.556383]
+let rigMode=''
+function replayRig(gap){
+ endTour();external=true;repair=false;clean=null;data=rigValues.slice()
+ rigMode=gap?'PS1 + injected gap':'PS1 original'
+ if(gap)data.fill(null,152,155)
+ $('err').textContent='';analyze();$('time').click()
+ $('cycle').value='128';$('cycle').onchange();$('monitor').scrollIntoView()
+}
 let data,clean,idx=0,fault=1,phase=0,live,external=false,spectrum=false,repair=false,diag,ref,block,unit
 function analyze(){
  ref=data.slice(0,64)
@@ -262,9 +289,10 @@ function generate(){
 }
 function render(){
  const {k,n}=diag
- unit=external?'':[' °C',' kPa',' g'][$('sensor').selectedIndex]
- $('mode').textContent=external?'● Local CSV':live?'● Live simulation':'● Simulation'
- $('sub').textContent=data.length+' samples · '+data.length/64+' cycles · '+(external?'Imported data':'Simulated '+$('sensor').value.toLowerCase())
+ unit=rigMode?' bar':external?'':[' °C',' kPa',' g'][$('sensor').selectedIndex]
+ $('mode').textContent=rigMode?'● UCI hydraulic rig':external?'● Local CSV':live?'● Live simulation':'● Simulation'
+ $('sub').textContent=data.length+' samples · '+data.length/64+' cycles · '+(external?(rigMode||'Imported data'):'Simulated '+$('sensor').value.toLowerCase())
+ $('rigInfo').textContent=rigMode?'UCI PS1 · rows 212–215 · '+(rigMode.includes('gap')?'Gap added in cycle 3 at samples 153–155.':'Unmodified recording. No labeled sensor faults.')+' The replay opens on cycle 3. Auto marks the model’s own selection.':'Experimental diagnosis. Natural process changes may be flagged as faults. Verify against independent readings.'
  $('lab').hidden=external;$('play').hidden=external;$('sensor').hidden=external
  $('play').textContent=live?'Ⅱ Pause':'▶ Run live'
  $('level').textContent=$('power').value+'/5'
@@ -324,7 +352,7 @@ function draw(){
 }
 function stop(){clearInterval(live);live=null}
 $('play').onclick=()=>{if(live)stop();else {repair=false;live=setInterval(()=>{phase+=.13;generate()},400)}render()}
-$('reset').onclick=()=>{stop();external=repair=false;fault=0;phase=0;$('power').value=3;$('err').textContent='';generate();$('time').click()}
+$('reset').onclick=()=>{stop();rigMode='';external=repair=false;fault=0;phase=0;$('power').value=3;$('err').textContent='';generate();$('time').click()}
 $('sensor').onchange=$('power').oninput=()=>{repair=false;generate()}
 $('repair').onclick=()=>{stop();repair=!repair;render()}
 for(let id of ['time','freq'])$(id).onclick=()=>{spectrum=id==='freq';$('time').className=spectrum?'':'active';$('freq').className=spectrum?'active':'';draw()}
@@ -340,7 +368,7 @@ function parseCSV(t){
 $('file').onchange=async e=>{
  let f=e.target.files[0];if(!f)return;e.target.value=''
  try{if(f.size>1000000)throw Error('Choose a CSV under 1 MB.')
- const readings=parseCSV(await f.text());endTour();data=readings;external=true;clean=null;repair=false;$('err').textContent='';analyze()
+ const readings=parseCSV(await f.text());endTour();rigMode='';data=readings;external=true;clean=null;repair=false;$('err').textContent='';analyze()
  }catch(error){$('err').textContent=error.message}
 }
 function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.pdf')?'application/pdf':'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -431,7 +459,7 @@ for(const el of ['sensor','reset','play','power','choices','repair','file','freq
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{if(!$('guide').hidden)endTour()}))
 function activeLink(){
  let links=Array.from(document.querySelectorAll('nav a')),active=links.filter(l=>document.querySelector(l.hash).getBoundingClientRect().top<innerHeight*.35).pop()||links[0]
- if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)active=links[$('format').open?3:2]
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)active=links[$('format').open?4:3]
  links.forEach(l=>l.classList.toggle('current',l===active))
 }
 window.addEventListener('scroll',activeLink)
