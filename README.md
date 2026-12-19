@@ -21,3 +21,10 @@ for(let i=0;i<3;i++) for(let k=0;k<8;k++){
  console.assert(predict(features(x.slice(0,64),x.slice(128,192))).k===k,i,k)
 }
 ~~~
+
+## Guided walkthrough and exports
+[Open the deployed lab](https://signalguard-ai-two.vercel.app/) and select **Guided demo**. Follow the four steps from healthy temperature readings to drift, repair and model results. Starting the walkthrough replaces the current analysis with a simulation. Import your file again to restore a CSV analysis.
+
+The signal health indicator is a similarity score for the selected cycle. It equals 100 times the observed fraction divided by (1 + RMS deviation from reference / reference standard deviation). It does not predict physical failure. Simulation comparisons use the uncorrupted cycle. CSV comparisons use the first cycle as a reference because true values are unknown.
+
+The PDF report includes the current cycle chart and diagnosis. Preview reconstruction before downloading to include the estimate. The text report includes the complete readings. Both files are created locally in the browser.

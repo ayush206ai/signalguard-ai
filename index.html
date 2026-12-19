@@ -20,17 +20,70 @@ section,aside,details{box-shadow:0 12px 30px #03070e24}
 #mode{letter-spacing:1.6px}
 @media(max-width:950px){#choices{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:500px){#choices{grid-template-columns:repeat(2,1fr)}#chart{height:205px}#readout{min-height:38px}.legend{gap:10px}.stats strong{overflow-wrap:anywhere}}
+
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:#080e18;color:#f1f6ff;font-family:"Segoe UI",system-ui,sans-serif}
+header{position:fixed;inset:0 auto 0 0;width:210px;background:#0b1320;border-right:1px solid #202c3d;z-index:3}
+nav{height:100%;align-items:stretch;flex-direction:column;justify-content:start;padding:28px 16px;flex-wrap:nowrap}
+nav b{font-size:19px;margin-bottom:32px}nav b svg{width:27px}
+nav a{display:flex;align-items:center;gap:12px;color:#a5b6ce;text-decoration:none;padding:12px;font-size:14px;border-radius:8px;font-weight:500}
+nav a:hover,nav a.current{background:#142d32;color:var(--mint)}
+nav a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+nav label{margin-left:12px}nav .actions{margin-top:auto;display:grid;gap:10px}
+nav small{font-size:12px;text-align:center}
+main{margin-left:210px;max-width:1610px;padding:0 clamp(20px,3vw,54px)}
+#home{position:relative;isolation:isolate;margin-top:26px;overflow:hidden;padding:clamp(26px,3vw,52px);border-radius:20px;background:linear-gradient(105deg,#132738,#101d33 54%,#0c182c);border:1px solid #263e53}
+#home canvas{position:absolute;inset:0;height:100%;margin:0;z-index:-1}
+#home h1{font-size:clamp(36px,3.6vw,64px);letter-spacing:-.05em;line-height:1.02;margin:17px 0}
+#home p{max-width:46%;font-size:15px;color:#c0cfe0;margin-bottom:22px}
+#home button{padding:12px 20px}
+#home .tag{letter-spacing:2px}
+section,aside,details{background:#101a29;border-color:#223144;box-shadow:none}
+#comparison,#metrics,#guide{margin:18px 0}
+#guide{background:#102a30;border-color:#27685f}
+#guide p{margin:0;max-width:640px;color:white}
+#comparison canvas{height:148px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:15px}
+.pair article{background:#0a1320;padding:16px;border-radius:10px;min-width:0}
+#metrics table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{padding:9px;text-align:right;border-bottom:1px solid #253348}
+th:first-child,td:first-child{text-align:left}
+#health{border:1px solid #35485e;padding:8px 12px;border-radius:10px;color:#c1cfe5;font-size:13px}
+#health em{font-weight:700}
+#evidence{font-size:13px;color:#c6d3e7;margin:8px 0}
+#why,#tip{margin:6px 0 10px}aside hr{margin:12px 0}
+#metrics .stats{margin:16px 0 12px}#metrics strong{color:var(--mint)}
+#demoNext{min-width:124px}
+@media(min-width:1500px){#chart{height:300px}}
+@media(max-width:1160px){header{position:static;width:auto}nav{flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 20px;gap:5px}nav b{margin:0 auto 0 0}nav small,nav label{display:none}nav .actions{display:flex;margin:0}main{margin:auto}nav a{padding:8px}}
+@media(max-width:890px){nav .actions{width:100%;flex-wrap:wrap}nav a svg{display:none}#home p{max-width:60%}.grid{grid-template-columns:1fr}}
+@media(max-width:640px){main{padding:0 12px}nav{padding:12px}nav b{width:100%}nav a{font-size:13px;padding:7px}#home{padding:22px 16px;margin-top:12px}#home p{max-width:none;margin-bottom:90px;font-size:14px}#home button{padding:10px 12px}.pair{grid-template-columns:1fr}.stats strong{font-size:16px}#health{order:3}#metrics table{font-size:12px}th,td{padding:7px 3px}#metrics label{letter-spacing:0}#choices{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<header><nav><b><svg width="32" height="35" viewBox="0 0 32 35" fill="none" stroke="#53e6c2" stroke-width="2.4"><path d="M16 2L30 7V16Q30 26 16 33Q2 26 2 16V7Z"/><path d="M5 17H11L14 11L18 23L21 17H27"/></svg>SignalGuard <em>AI</em></b><div class=actions><small>Processed on this device &nbsp;</small><button onclick="$('file').click()">↑ Import CSV</button><input hidden id=file type=file accept=".csv,text/csv"><button class=primary onclick="report()">↓ Export report</button></div></nav></header>
-<main><div class="row hero"><div><div class=tag id=mode>● Simulation</div><h1>Signal lab</h1><small id=sub></small></div><div class=actions><select id=sensor aria-label=Sensor><option>Temperature</option><option>Pressure</option><option>Vibration</option></select><button id=play>▶ Run live</button><button id=reset>↺ Reset</button></div></div>
+<header><nav><b><svg width="32" height="35" viewBox="0 0 32 35" fill="none" stroke="#53e6c2" stroke-width="2.4"><path d="M16 2L30 7V16Q30 26 16 33Q2 26 2 16V7Z"/><path d="M5 17H11L14 11L18 23L21 17H27"/></svg>SignalGuard <em>AI</em></b><label>Workspace</label>
+<a href="#home" class=current><svg viewBox="0 0 24 24"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
+<a href="#monitor"><svg viewBox="0 0 24 24"><path d="M1 12H6L10 3L14 21L18 12H23"/></svg>Signal lab</a>
+<a href="#metrics"><svg viewBox="0 0 24 24"><path d="M3 21H22M6 17V10M12 17V3M18 17V7"/></svg>Model results</a>
+<a href="#format" onclick="$('format').open=true"><svg viewBox="0 0 24 24"><path d="M5 2H15L20 7V22H5ZM9 11H16M9 15H16"/></svg>CSV guide</a>
+<div class=actions><small>Processed on this device &nbsp;</small><button onclick="$('file').click()">↑ Import CSV</button><input hidden id=file type=file accept=".csv,text/csv"><button class=primary onclick="report()">↓ Data report</button><button onclick="downloadPDF()">↓ PDF report</button></div></nav></header>
+<main><div id=home><canvas id=art aria-hidden=true></canvas>
+<div class=tag>Signal diagnostics</div><h1>Find the fault.<br><em>Recover the signal.</em></h1>
+<p>Inject a sensor fault, see how the model identifies it and compare the repair with the original signal.</p>
+<div class=actions><button class=primary onclick="tour(0)">▶ Guided demo</button><button onclick="location.hash='monitor'">Open signal lab ↗</button></div></div>
+<div id=monitor><section id=guide hidden><div class=row><div><div id=step class=tag></div><p id=instruction></p></div><div class=actions><button onclick="endTour()">Exit</button><button class=primary id=demoNext></button></div></div></section>
+<div class="row hero"><div><div class=tag id=mode>● Simulation</div><h1>Signal lab</h1><small id=sub></small></div><div class=actions><div id=health></div><select id=sensor aria-label=Sensor><option>Temperature</option><option>Pressure</option><option>Vibration</option></select><button id=play>▶ Run live</button><button id=reset>↺ Reset</button></div></div>
 <div id=err role=alert></div>
 <div class=grid><section><div class=row><h2 id=title>Signal monitor</h2><div class=tabs><button id=time class=active>Waveform</button><button id=freq>Spectrum</button></div></div>
 <canvas id=chart aria-label="Measured signal compared with expected signal"></canvas><output id=readout>Move across the chart to inspect readings</output>
 <div class=legend><span style="--c:#53e6c2">Measured</span><span style="--c:#9baaff">Reference</span><span style="--c:#ff9477" id=bad>Flagged block</span><span style="--c:#ffe294" id=good hidden>Estimate</span></div>
 <div class=stats id=stats></div></section>
-<aside aria-live=polite><div class=tag>Model diagnosis</div><h1 id=out></h1><div class=row><small>Nearest-neighbor votes</small><em id=votes></em></div><div class=bar><div id=fill></div></div><p id=why></p><hr><label>Suggested check</label><p id=tip></p><button id=repair>Preview reconstruction</button><small id=result></small></aside></div>
-<section id=lab><div class=row><h2>Fault injection</h2><div class=actions><label for=power>Severity</label><input type=range min=1 max=5 value=3 id=power><em id=level></em></div></div><p>Choose a fault to inject into the third cycle. The classifier sees only the readings.</p><div class=actions id=choices></div></section>
-<br><details><summary>Model performance &amp; CSV format</summary><p id=bench></p><p>Import 256 to 8,192 readings in complete 64-sample cycles. Use one numeric column or time,value with an optional header. Use NA for missing readings. The first cycle must be healthy and varied. Later cycles must repeat the same pattern at the same rate. The lab reports the most unusual cycle. Frequencies use cycles per sample.</p><p>Each reconstruction uses the median of the other cycles at each sample position to estimate the flagged block. Real process changes can resemble faults. Verify against independent measurements. Synthetic test scores do not establish field accuracy.</p><button onclick="sample()">Download sample CSV</button></details>
+<aside aria-live=polite><div class=tag>Model diagnosis</div><h1 id=out></h1><div class=row><small>Nearest-neighbor votes</small><em id=votes></em></div><div class=bar><div id=fill></div></div><p id=why></p><div id=evidence></div><hr><label>Suggested check</label><p id=tip></p><button id=repair>Preview reconstruction</button><small id=result></small></aside></div>
+<section hidden id=comparison><div class=row><h2>Reconstruction comparison</h2><small id=baseline></small></div>
+<div class=pair><article><label>Before · measured</label><canvas id=before></canvas><small id=rawError></small></article><article><label>After · estimated</label><canvas id=after></canvas><small id=fixedError></small></article></div>
+<small id=note></small></section><section id=lab><div class=row><h2>Fault injection</h2><div class=actions><label for=power>Severity</label><input type=range min=1 max=5 value=3 id=power><em id=level></em></div></div><p>Choose a fault to inject into the third cycle. The classifier sees only the readings.</p><div class=actions id=choices></div></section>
+</div><section id=metrics><div class=tag>Synthetic benchmark</div><h2>Model results</h2><div class=stats id=scores></div><p id=bench></p><details><summary>Results by class</summary><table><thead><tr><th>Class</th><th>Test cases</th><th>Correct</th><th>Recall</th></tr></thead><tbody id=classes></tbody></table></details>
+<p>Training and test examples share a simulator. Field performance is unknown. Signal health measures similarity to the first cycle. We divide 100 times the fraction of available readings by one plus the RMS deviation divided by the reference standard deviation. A low score can also reflect a genuine process change.</p></section>
+<details id=format><summary>CSV guide &amp; sample file</summary><p>Import 256 to 8,192 readings in complete 64-sample cycles. Use one numeric column or time,value with an optional header. Use NA for missing readings. The first cycle must be healthy and varied. Later cycles must repeat the same pattern at the same rate. The lab reports the most unusual cycle. Frequencies use cycles per sample.</p><p>Each reconstruction uses the median of the other cycles at each sample position to estimate the flagged block. Real process changes can resemble faults. Verify against independent measurements. Synthetic test scores do not establish field accuracy.</p><button onclick="sample()">Download sample CSV</button></details>
 <footer>SignalGuard AI &nbsp; / &nbsp; Experimental sensor diagnostics · No hardware required</footer></main>
 <script>
 const $=id=>document.getElementById(id),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,rms=a=>Math.sqrt(avg(a.map(x=>x*x))),max=a=>Math.max(...a.map(Math.abs)),fmt=x=>x.toFixed(2)
@@ -104,6 +157,7 @@ function render(){
  $('bad').hidden=!k;$('good').hidden=!repair
  $('stats').innerHTML=[['Cycle',idx/64+1+' / '+data.length/64],['RMS error',delta.length?fmt(rms(delta))+unit:'—'],['Missing',64-delta.length+' / 64']].map(([a,b])=>'<div><label>'+a+'</label><strong>'+b+'</strong></div>').join('')
  Array.from($('choices').children).forEach((b,i)=>{b.className=i===fault?'primary':'';b.setAttribute('aria-pressed',i===fault)})
+ updatePanels()
  draw()
 }
 function fft(x){
@@ -158,11 +212,136 @@ function parseCSV(t){
 $('file').onchange=async e=>{
  let f=e.target.files[0];if(!f)return;e.target.value=''
  try{if(f.size>1000000)throw Error('Choose a CSV under 1 MB.')
- const readings=parseCSV(await f.text());stop();data=readings;external=true;clean=null;repair=false;$('err').textContent='';analyze()
+ const readings=parseCSV(await f.text());endTour();data=readings;external=true;clean=null;repair=false;$('err').textContent='';analyze()
  }catch(error){$('err').textContent=error.message}
 }
-function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('.pdf')?'application/pdf':'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function sample(){save('sample.csv','sample,value\n'+simulate(0,2,2,1).a.map((x,i)=>[i+1,x].join(',')).join('\n'))}
 function report(){stop();render();save('SignalGuard-report.txt',['SignalGuard AI', $('sub').textContent,$('out').textContent,$('votes').textContent+' votes',$('why').textContent,$('tip').textContent,$('result').textContent,$('bench').textContent,'Experimental. Verify suspected faults independently. Estimates use the median of the other cycles.','sample,measured,reference,preview',...data.map((x,i)=>[i+1,x,ref[i%64],repair&&i>=idx&&i<idx+64?estimate[i%64]:x].join(','))].join('\n'))}
-window.onresize=draw;generate()
+function surface(id){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight,r=Math.min(devicePixelRatio||1,2)
+ c.width=w*r;c.height=h*r
+ const g=c.getContext('2d');g.scale(r,r);return {g,w,h}
+}
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let last=-100
+function ribbon(t=0){
+ if(!motion.matches)requestAnimationFrame(ribbon)
+ if(t-last<45||(!motion.matches&&$('home').getBoundingClientRect().bottom<0))return
+ last=t
+ const {g,w,h}=surface('art'),small=innerWidth<=640,x0=small?0:w*.44,span=w-x0,y0=small?h-103:h*.5,amp=small?38:h*.33
+ g.fillStyle='#9fceff28'
+ for(let x=x0;x<w;x+=19)for(let y=small?y0-39:16;y<(small?y0+42:h);y+=19)g.fillRect(x,y,1.3,1.3)
+ let gradient=g.createLinearGradient(x0,0,w,0)
+ ;['#6383ff00','#688bff','#8cbaff','#57f3d2','#40ebd9'].forEach((v,i)=>gradient.addColorStop(i/4,v))
+ g.strokeStyle=gradient
+ for(let j=0;j<48;j++){
+ g.globalAlpha=j===24?1:.12+.26*Math.pow(Math.cos(j*.065),2);g.lineWidth=j===24?2:1;g.beginPath()
+ for(let x=0;x<=span;x+=2){
+ let u=x/span,q=j/47-.5,f=19*u+t*.0011+q*3
+ let a=Math.exp(-22*(u-.58)**2),y=y0+amp*(Math.sin(f)*(.11+.53*a)+q*Math.cos(9*u+t*.0006)*.84+.36*a*Math.sin(32*u+q*2-t*.0008))
+ g.lineTo(x0+x,y)
+ }
+ g.stroke()
+ }
+}
+ribbon()
+let healthScore,comparisonBase
+function comparePlots(){
+ const arrs=[block,estimate,comparisonBase],values=arrs.flat().filter(v=>v!=null),min=Math.min(...values),maxV=Math.max(...values)
+ for(let i=0;i<2;i++){
+ const {g,w,h}=surface(i?'after':'before')
+ g.fillStyle='#202f41';for(let j=1;j<6;j++)g.fillRect(0,j*h/6,w,1)
+ function trace(a,color,dash){
+ g.strokeStyle=color;g.lineWidth=2;g.setLineDash(dash);g.beginPath()
+ a.forEach((v,k)=>{if(v!=null)g[k&&a[k-1]!=null?'lineTo':'moveTo'](k*(w-2)/63+1,h-10-(v-min)*(h-20)/(maxV-min||1))});g.stroke()
+ }
+ trace(arrs[i],i?'#53e6c2':'#ff9477',[]);trace(comparisonBase,'#aebcff',[4,4])
+ }
+}
+function updatePanels(){
+ const sd=rms(ref.map(x=>x-avg(ref))),errs=block.flatMap((x,i)=>x==null?[]:[x-ref[i]])
+ healthScore=Math.round(100*errs.length/64/(1+(errs.length?rms(errs)/sd:0)))
+ $('health').innerHTML='Signal health &nbsp;<em>'+healthScore+'/100</em>'
+ $('health').title='100 × observed fraction ÷ (1 + RMS deviation / reference standard deviation)'
+ const evidence=['Deviations resemble normal variation.','A narrow peak stands out from the surrounding samples.','The deviation changes across the cycle.','The cycle contains gaps.','Repeated readings have little variation.','Rapid changes appear in the residual signal.','Readings are shifted from the reference level.','Short deviations recur throughout the cycle.']
+ $('evidence').textContent=diag.n<6?'Low vote agreement. Inspect the waveform before acting.':'Learned pattern · '+evidence[diag.k]
+ $('comparison').hidden=!repair
+ if(!repair)return
+ comparisonBase=clean?clean.slice(idx,idx+64):ref
+ $('baseline').textContent='Dashed line · '+(clean?'simulated truth':'reference cycle')
+ const label=clean?'RMSE':'RMS deviation from reference'
+ const metric=a=>a.includes(null)?'Incomplete cycle · no full error score':label+' '+rms(a.map((v,i)=>v-comparisonBase[i])).toFixed(3)+unit
+ $('rawError').textContent=metric(block);$('fixedError').textContent=metric(estimate)
+ $('note').textContent='The estimate uses the median of the other cycles at each position. '+(clean?'Both plots use the same scale.':'Actual values are unknown. Closeness to the reference does not establish accuracy.')
+ comparePlots()
+}
+$('scores').innerHTML=[['Accuracy',fmt(acc)+'%'],['Macro F1',f1.toFixed(3)],['Test cycles',tests.length]].map(([k,v])=>'<div><label>'+k+'</label><strong>'+v+'</strong></div>').join('')
+$('classes').innerHTML=names.map((v,i)=>{let rows=tests.filter(x=>x[0]===i),hits=rows.filter(x=>x[1]===i).length;return '<tr><td>'+v+'</td><td>'+rows.length+'</td><td>'+hits+'</td><td>'+fmt(hits*100/rows.length)+'%</td></tr>'}).join('')
+const tutorial=[
+ ['Start with a healthy cycle','The measured temperature follows the reference. Watch how the next step changes cycle 3.','Inject drift'],
+ ['Diagnose the drift','Temperature gradually shifts away from the reference. Check the model votes and the flagged region.','Repair cycle'],
+ ['Compare the repair','Compare both curves with the simulated truth below. Lower RMSE means a closer estimate.','View results'],
+ ['Check the evidence','This benchmark measures performance on simulated cycles. Real sensor data still needs independent testing.','Finish']]
+function endTour(){$('guide').hidden=true;$('monitor').prepend($('guide'));stop();render()}
+function tour(i){
+ if(i===4){endTour();$('monitor').scrollIntoView();return}
+ stop()
+ if(i===0){$('guide').hidden=true;$('sensor').selectedIndex=0;$('reset').click()}
+ if(i===1){fault=2;generate()}
+ if(i===2){repair=true;render()}
+ $('guide').hidden=false
+ let [name,text,next]=tutorial[i]
+ $('step').textContent=(i+1)+' / 4 · '+name;$('instruction').textContent=text;$('demoNext').textContent=next
+ $('demoNext').onclick=()=>tour(i+1)
+ const target=i===3?'metrics':i===2?'comparison':'monitor'
+ $(target).prepend($('guide'));$(target).scrollIntoView()
+}
+for(const el of ['sensor','reset','play','power','choices','repair','file','freq','time'])$(el).addEventListener('click',()=>{if(!$('guide').hidden)endTour()},true)
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{if(!$('guide').hidden)endTour()}))
+function activeLink(){
+ let links=Array.from(document.querySelectorAll('nav a')),active=links.filter(l=>document.querySelector(l.hash).getBoundingClientRect().top<innerHeight*.35).pop()||links[0]
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-3)active=links[$('format').open?3:2]
+ links.forEach(l=>l.classList.toggle('current',l===active))
+}
+window.addEventListener('scroll',activeLink)
+window.onresize=()=>{draw();if(repair)comparePlots();if(motion.matches){last=-100;ribbon()}}
+generate()
+function downloadPDF(){
+ stop();render()
+ let content=''
+ function text(x,y,size,label,color='0.07 0.14 0.22',bold=false){
+ const cleanText=String(label).replaceAll('°',' deg ').replaceAll('·','-').replaceAll('–','-').replaceAll('→','to').replace(/[^ -~]/g,' ').replace(/[()\\]/g,'\\window.onresize=draw;generate()')
+ content+=color+' rg BT /'+(bold?'B':'F')+' '+size+' Tf '+x+' '+(842-y)+' Td ('+cleanText+') Tj ET\n'
+ }
+ function wrap(y,label){let line='';for(const word of label.split(' ')){if((line+word).length>88){text(42,y,10,line);line='';y+=14}line+=word+' '}text(42,y,10,line)}
+ let teal='0.01 0.39 0.34',orange='0.74 0.24 0.09',blue='0.25 0.32 0.72'
+ content+='0.05 0.11 0.18 rg 0 724 595 118 re f\n'
+ text(42,36,12,'SIGNALGUARD AI    /    SIGNAL LAB','0.36 0.93 0.81',true)
+ text(42,72,24,'Cycle diagnostic report','1 1 1',true)
+ text(42,98,11,$('sub').textContent,'0.8 0.87 0.94')
+ ;[['MODEL RESULT',$('out').textContent],['NEIGHBOR VOTES',$('votes').textContent],['SIGNAL HEALTH',healthScore+' / 100']].forEach(([a,b],i)=>{text(42+i*173,153,10,a,teal,true);text(42+i*173,178,17,b,undefined,true)})
+ wrap(205,$('why').textContent)
+ text(42,254,15,'Cycle '+(idx/64+1)+'   /   samples '+(idx+1)+' to '+(idx+64),undefined,true)
+ text(42,276,10,'Measured'+unit,orange,true);text(205,276,10,'Reference',blue,true);if(repair)text(365,276,10,'Estimate',teal,true)
+ let all=block.concat(ref,repair?estimate:[]).filter(x=>x!=null),low=Math.min(...all),high=Math.max(...all)
+ for(let j=0;j<=4;j++){let y=537-j*41;content+='0.86 0.9 0.93 RG 0.6 w 96 '+y+' m 550 '+y+' l S\n';text(38,309+j*41,9,Number((high-(high-low)*j/4).toPrecision(4)))}
+ function plot(v,color,pattern){
+ content+=color+' RG '+pattern+' 0 d 1.6 w\n'
+ v.forEach((x,i)=>{if(x!=null)content+=(96+454*i/63).toFixed(2)+' '+(373+164*(x-low)/(high-low||1)).toFixed(2)+(i&&v[i-1]!=null?' l\n':' m\n')})
+ content+='S\n'
+ }
+ plot(block,orange,'[]');plot(ref,blue,'[4 3]');if(repair)plot(estimate,teal,'[2 2]')
+ text(42,505,11,repair?$('result').textContent:'Reconstruction preview off',teal,true)
+ text(42,548,15,'Suggested check',undefined,true);wrap(571,$('tip').textContent)
+ text(42,620,15,'How to interpret this report',undefined,true)
+ wrap(643,'Signal health compares the selected cycle with the first cycle and penalizes gaps. Votes show agreement among nine synthetic neighbors. Neither score measures hardware reliability.')
+ wrap(696,'Reconstruction estimates each sample from the median of other cycles. A process change can resemble a fault. Check independent readings before replacing data.')
+ text(42,794,10,'Experimental model   /   Synthetic validation only',teal,true)
+ let objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 4 0 R /B 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>','<< /Length '+content.length+' >>\nstream\n'+content+'endstream']
+ let pdf='%PDF-1.4\n',xref='xref\n0 7\n0000000000 65535 f \n'
+ objects.forEach((obj,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'})
+ save('SignalGuard-report.pdf',pdf+xref+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n')
+}
+
 </script></html>
