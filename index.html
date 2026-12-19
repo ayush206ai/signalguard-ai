@@ -1,0 +1,168 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SignalGuard AI · Signal lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1019;color:#eef3fb;font:15px system-ui,sans-serif;--mint:#53e6c2;--red:#ff9477;--edge:#273445}header{border-bottom:1px solid var(--edge);background:#0e1622}main,nav{max-width:1240px;margin:auto;padding:0 4%}nav,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{min-height:74px;padding-block:12px}b{font-size:20px;letter-spacing:-.7px}b svg{vertical-align:middle;margin-right:9px}em{font-style:normal;color:var(--mint)}.actions{gap:8px;justify-content:flex-start}button,select{font:600 13px system-ui;background:#192535;color:inherit;border:1px solid #334258;padding:10px 15px;border-radius:8px;cursor:pointer}button:hover,select:hover{border-color:var(--mint)}.primary{background:var(--mint);color:#08251f;border-color:transparent}h1{font-size:34px;letter-spacing:-1.4px;margin:5px 0}h2{font-size:17px;margin:0;letter-spacing:-.3px}p,small,footer{color:#a6b6c9;line-height:1.6}p{margin:7px 0 16px;font-size:14px}.hero{margin:30px 0 20px}section,aside,details{border:1px solid var(--edge);background:#101a28;border-radius:15px;padding:21px;min-width:0}.grid{display:grid;grid-template-columns:2.35fr 1fr;gap:16px;margin:16px 0}.tag,label{font:600 11px monospace;letter-spacing:1.2px;text-transform:uppercase;color:#9eb0c6}.tag{color:var(--mint)}.tabs{display:flex;background:#09111c;padding:3px;border-radius:8px}.tabs button{padding:6px 10px;background:none;border:0;color:#96a7bc}.tabs .active{background:#253446;color:white}canvas{width:100%;height:286px;display:block;margin:14px 0 8px}.legend{display:flex;gap:18px;font-size:12px;color:#bac9d8;flex-wrap:wrap}.legend span:before{content:'';display:inline-block;width:15px;height:3px;background:var(--c);vertical-align:middle;margin-right:6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}strong{display:block;font-size:21px;margin-top:5px;font-weight:600}aside h1{font-size:26px;color:var(--red);margin:17px 0 6px}hr{border:0;border-top:1px solid var(--edge);margin:19px 0}.bar{background:#253446;height:6px;border-radius:8px;margin:10px 0 17px;overflow:hidden}.bar div{background:var(--mint);height:100%}aside button{width:100%;margin-top:7px}summary{cursor:pointer;font-weight:600}footer{padding:20px 0 36px;font-size:12px}#err{color:var(--red)}[hidden]{display:none!important}input{accent-color:var(--mint)}@media(max-width:820px){.grid{grid-template-columns:1fr}section,aside{padding:15px}canvas{height:240px}.stats label{font-size:10px}strong{font-size:17px}h1{font-size:28px}button,select{padding:9px}nav small{display:none}}
+
+body{background:radial-gradient(ellipse at 25% 0,#102539,transparent 60%),#080f19}
+section,aside,details{box-shadow:0 12px 30px #03070e24}
+#play,#repair{background:#163738;color:var(--mint);border-color:#285450}
+#repair:disabled{opacity:.55;cursor:default}
+#out{font-size:30px;letter-spacing:-1px}
+#result{display:block;margin-top:12px;color:#ffe294}
+#choices{display:grid;grid-template-columns:repeat(8,1fr)}
+#choices button{display:grid;place-items:center;gap:7px;padding:10px 2px;font-size:12px;background:#101e2d;color:#cbd5e3}
+#choices button.primary{background:#113536;border-color:var(--mint);color:var(--mint)}
+#choices svg{width:64px;height:22px}
+#chart{height:254px;cursor:crosshair}
+#readout{font:12px monospace;color:#bdcce0;display:block;min-height:26px}
+#lab p{margin:4px 0 14px}
+#err{margin-bottom:10px}
+.hero{margin:22px 0 16px}
+#mode{letter-spacing:1.6px}
+@media(max-width:950px){#choices{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:500px){#choices{grid-template-columns:repeat(2,1fr)}#chart{height:205px}#readout{min-height:38px}.legend{gap:10px}.stats strong{overflow-wrap:anywhere}}
+</style>
+<header><nav><b><svg width="32" height="35" viewBox="0 0 32 35" fill="none" stroke="#53e6c2" stroke-width="2.4"><path d="M16 2L30 7V16Q30 26 16 33Q2 26 2 16V7Z"/><path d="M5 17H11L14 11L18 23L21 17H27"/></svg>SignalGuard <em>AI</em></b><div class=actions><small>Processed on this device &nbsp;</small><button onclick="$('file').click()">↑ Import CSV</button><input hidden id=file type=file accept=".csv,text/csv"><button class=primary onclick="report()">↓ Export report</button></div></nav></header>
+<main><div class="row hero"><div><div class=tag id=mode>● Simulation</div><h1>Signal lab</h1><small id=sub></small></div><div class=actions><select id=sensor aria-label=Sensor><option>Temperature</option><option>Pressure</option><option>Vibration</option></select><button id=play>▶ Run live</button><button id=reset>↺ Reset</button></div></div>
+<div id=err role=alert></div>
+<div class=grid><section><div class=row><h2 id=title>Signal monitor</h2><div class=tabs><button id=time class=active>Waveform</button><button id=freq>Spectrum</button></div></div>
+<canvas id=chart aria-label="Measured signal compared with expected signal"></canvas><output id=readout>Move across the chart to inspect readings</output>
+<div class=legend><span style="--c:#53e6c2">Measured</span><span style="--c:#9baaff">Reference</span><span style="--c:#ff9477" id=bad>Flagged block</span><span style="--c:#ffe294" id=good hidden>Estimate</span></div>
+<div class=stats id=stats></div></section>
+<aside aria-live=polite><div class=tag>Model diagnosis</div><h1 id=out></h1><div class=row><small>Nearest-neighbor votes</small><em id=votes></em></div><div class=bar><div id=fill></div></div><p id=why></p><hr><label>Suggested check</label><p id=tip></p><button id=repair>Preview reconstruction</button><small id=result></small></aside></div>
+<section id=lab><div class=row><h2>Fault injection</h2><div class=actions><label for=power>Severity</label><input type=range min=1 max=5 value=3 id=power><em id=level></em></div></div><p>Choose a fault to inject into the third cycle. The classifier sees only the readings.</p><div class=actions id=choices></div></section>
+<br><details><summary>Model performance &amp; CSV format</summary><p id=bench></p><p>Import 256 to 8,192 readings in complete 64-sample cycles. Use one numeric column or time,value with an optional header. Use NA for missing readings. The first cycle must be healthy and varied. Later cycles must repeat the same pattern at the same rate. The lab reports the most unusual cycle. Frequencies use cycles per sample.</p><p>Each reconstruction uses the median of the other cycles at each sample position to estimate the flagged block. Real process changes can resemble faults. Verify against independent measurements. Synthetic test scores do not establish field accuracy.</p><button onclick="sample()">Download sample CSV</button></details>
+<footer>SignalGuard AI &nbsp; / &nbsp; Experimental sensor diagnostics · No hardware required</footer></main>
+<script>
+const $=id=>document.getElementById(id),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,rms=a=>Math.sqrt(avg(a.map(x=>x*x))),max=a=>Math.max(...a.map(Math.abs)),fmt=x=>x.toFixed(2)
+const names=['Healthy','Spike','Drift','Missing data','Frozen','Noise','Offset','Intermittent'],tips=['Continue monitoring the next cycle.','Check for a transient disturbance or loose contact.','Verify calibration against a stable reference.','Inspect packet loss and sampling intervals.','Check whether the acquisition buffer is updating.','Review interference and shielding.','Compare the sensor zero point against a trusted reading.','Inspect intermittent connections and power stability.']
+let seed=7391
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+function simulate(type,k,s,phase){
+ const base=[32,101,0][type],scale=[2,6,.7][type],f=[1,2,7][type],a=arr(256,i=>{let t=i*Math.PI/32+phase;return base+scale*(Math.sin(f*t)+.28*Math.cos(3*t+.4)+.12*Math.sin(11*t)+.09*(rand()-.5))})
+ const clean=a.slice(),amp=scale*s,start=7+Math.floor(rand()*42)
+ for(let j=0;j<64;j++){
+ let i=128+j
+ if(k===1&&j===start)a[i]+=amp*2
+ if(k===2)a[i]+=amp*j/63
+ if(k===3&&j>=start&&j<start+12)a[i]=null
+ if(k===4)a[i]=a[128]
+ if(k===5)a[i]+=amp*(rand()-.5)*2
+ if(k===6)a[i]+=amp
+ if(k===7&&j%13<4)a[i]-=amp
+ }
+ return {a,clean}
+}
+function features(ref,b){
+ const sd=rms(ref.map(x=>x-avg(ref))),d=b.map((x,i)=>x==null?0:(x-ref[i])/sd),m=avg(d),e=rms(d),p=max(d)
+ return [b.filter(x=>x==null).length/8, b.slice(1).filter((x,i)=>x===b[i]).length/16,Math.min(5,e),Math.min(5,p),Math.abs(m)/(e+.06)*3,Math.abs(avg(d.slice(32))-avg(d.slice(0,32)))/(e+.06)*3,p/(e+.06),rms(d.slice(1).map((x,i)=>x-d[i]))/(e+.06)*2]
+}
+function example(k){let {a}=simulate(Math.floor(rand()*3),k,.45+rand()*2.7,rand()*6.28);return features(a.slice(0,64),a.slice(128,192))}
+const train=arr(800,i=>[example(i%8),i%8])
+function predict(x){
+ const near=train.map(([v,k])=>[v.reduce((s,z,i)=>s+(z-x[i])**2,0),k]).sort((a,b)=>a[0]-b[0]).slice(0,9)
+ const counts=names.map((_,k)=>near.filter(n=>n[1]===k).length),n=Math.max(...counts)
+ return {k:counts.indexOf(n),n}
+}
+const tests=arr(320,i=>[i%8,predict(example(i%8)).k]),acc=tests.filter(([a,b])=>a===b).length/3.2,f1=avg(names.map((_,k)=>2*tests.filter(([a,b])=>a===k&&b===k).length/(40+tests.filter(t=>t[1]===k).length)))
+$('bench').textContent='9-nearest-neighbors · 800 synthetic training cycles · 320 separate synthetic test cycles from the same generator. Accuracy '+fmt(acc)+'% · Macro F1 '+f1.toFixed(3)+'. Votes measure agreement, not probability. Features include missing counts, repeats, residual energy, peak, bias, trend and roughness.'
+</script>
+<script>
+let data,clean,idx=0,fault=1,phase=0,live,external=false,spectrum=false,repair=false,diag,ref,block,unit
+function analyze(){
+ ref=data.slice(0,64)
+ let score=-1
+ for(let i=64;i<data.length;i+=64){
+ const b=data.slice(i,i+64),v=features(ref,b),s=v[0]+v[1]+v[2]+v[3]
+ if(s>score){score=s;idx=i;block=b;diag=predict(v)}
+ }
+ estimate=arr(64,j=>{const values=arr(data.length/64,i=>i*64===idx?null:data[i*64+j]).filter(x=>x!=null).sort((a,b)=>a-b);const mid=values.length>>1;return values.length%2?values[mid]:(values[mid-1]+values[mid])/2})
+ render()
+}
+let estimate
+function generate(){
+ if(external)return
+ let o=simulate($('sensor').selectedIndex,fault,.5+Number($('power').value)*.45,phase)
+ data=o.a;clean=o.clean;analyze()
+}
+function render(){
+ const {k,n}=diag
+ unit=external?'':[' °C',' kPa',' g'][$('sensor').selectedIndex]
+ $('mode').textContent=external?'● Local CSV':live?'● Live simulation':'● Simulation'
+ $('sub').textContent=data.length+' samples · '+data.length/64+' cycles · '+(external?'Imported data':'Simulated '+$('sensor').value.toLowerCase())
+ $('lab').hidden=external;$('play').hidden=external;$('sensor').hidden=external
+ $('play').textContent=live?'Ⅱ Pause':'▶ Run live'
+ $('level').textContent=$('power').value+'/5'
+ $('out').textContent=n<6?'Uncertain':names[k];$('out').style.color=k?'var(--red)':'var(--mint)'
+ $('votes').textContent=n+' / 9';$('fill').style.width=n/9*100+'%'
+ let delta=block.flatMap((x,i)=>x==null?[]:[x-ref[i]])
+ $('why').textContent=(k?'Samples '+(idx+1)+'–'+(idx+64)+' · ':'Most unusual cycle · ')+(64-delta.length)+' missing values. '+(delta.length?'Peak deviation of '+fmt(max(delta))+unit+' from the reference.':'Entire block missing.')+(n<6?' Closest class is '+names[k]+'.':'')
+ $('tip').textContent=tips[k]
+ $('repair').disabled=!k;$('repair').textContent=!k?'No repair needed':repair?'Hide reconstruction':'Preview reconstruction'
+ const errorOf=values=>rms(values.map((x,i)=>x-clean[idx+i])).toFixed(3)
+ $('result').textContent=repair?(clean?'RMSE vs simulated truth · '+(block.includes(null)?'incomplete':errorOf(block))+' → '+errorOf(estimate)+unit:'Estimate only. No ground truth available.'):''
+ $('readout').textContent=spectrum?'Inspect a frequency · cycles per sample':'Inspect a sample · move or tap the chart'
+ $('bad').hidden=!k;$('good').hidden=!repair
+ $('stats').innerHTML=[['Cycle',idx/64+1+' / '+data.length/64],['RMS error',delta.length?fmt(rms(delta))+unit:'—'],['Missing',64-delta.length+' / 64']].map(([a,b])=>'<div><label>'+a+'</label><strong>'+b+'</strong></div>').join('')
+ Array.from($('choices').children).forEach((b,i)=>{b.className=i===fault?'primary':'';b.setAttribute('aria-pressed',i===fault)})
+ draw()
+}
+function fft(x){
+ if(x.length===1)return [[x[0],0]]
+ let even=fft(x.filter((_,i)=>i%2===0)),odd=fft(x.filter((_,i)=>i%2)),h=x.length/2
+ return arr(x.length,i=>{let t=-2*Math.PI*i/x.length,[a,b]=even[i%h],[c,d]=odd[i%h];return [a+c*Math.cos(t)-d*Math.sin(t),b+c*Math.sin(t)+d*Math.cos(t)]})
+}
+function spec(x){let m=avg(x);return fft(x.map(v=>v-m)).slice(0,33).map(([a,b],i)=>Math.hypot(a,b)/(i===32?64:32))}
+function draw(){
+ const c=$('chart'),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1
+ c.width=w*r;c.height=h*r
+ const g=c.getContext('2d');g.scale(r,r)
+ const start=Math.max(0,Math.min(idx-128,data.length-256)),off=idx-start
+ let a=spectrum?spec(block.map(x=>x??0)):data.slice(start,start+256),b=spectrum?spec(ref):arr(256,i=>ref[i%64])
+ let vals=a.concat(b).filter(x=>x!=null),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.13||1
+ const X=i=>51+(w-68)*i/(a.length-1),Y=v=>12+(h-42)*(hi+pad-v)/(hi-lo+2*pad)
+ $('title').textContent=spectrum?'FFT · cycle '+(idx/64+1)+(block.includes(null)?' (gaps zero-filled)':''):'Signal monitor'+unit
+ g.font='11px monospace';g.fillStyle='#91a4bf';g.textAlign='right'
+ for(let i=0;i<=4;i++){
+ let v=lo+(hi-lo)*i/4;g.fillText(Number(v.toPrecision(4)),46,Y(v)+4,44);g.fillStyle='#243244';g.fillRect(51,Y(v),w-68,1);g.fillStyle='#91a4bf'
+ }
+ g.textAlign='center'
+ for(let i=0;i<=4;i++){let j=Math.round((a.length-1)*i/4);g.fillText(spectrum?j/64:start+j+1,X(j),h-7)}
+ if(diag.k&&!spectrum){g.fillStyle='#ff896018';g.fillRect(X(off),8,X(off+63)-X(off),h-34)}
+ c.onpointermove=c.onpointerdown=e=>{
+ const j=Math.max(0,Math.min(a.length-1,Math.round((e.clientX-c.getBoundingClientRect().left-51)/(w-68)*(a.length-1))))
+ $('readout').textContent=(spectrum?(j/64).toFixed(3)+' cyc/sample':'#'+(start+j+1))+'   Measured '+(a[j]==null?'missing':fmt(a[j])+unit)+'   Reference '+fmt(b[j])+unit
+ }
+ function line(v,color,dash=[],offset=0){
+ g.strokeStyle=color;g.lineWidth=dash.length?1.7:2.3;g.setLineDash(dash);g.beginPath()
+ v.forEach((x,i)=>{if(x!=null)g[i&&v[i-1]!=null?'lineTo':'moveTo'](X(i+offset),Y(x))});g.stroke()
+ }
+ line(a,'#53e6c2');line(b,'#9baaff',[4,5])
+ if(diag.k&&!spectrum)line(block,'#ff9477',[],off);$('bad').hidden=!diag.k||spectrum
+ if(repair)line(spectrum?spec(estimate):estimate,'#ffe294',[6,3],spectrum?0:off)
+}
+function stop(){clearInterval(live);live=null}
+$('play').onclick=()=>{if(live)stop();else {repair=false;live=setInterval(()=>{phase+=.13;generate()},400)}render()}
+$('reset').onclick=()=>{stop();external=repair=false;fault=0;phase=0;$('power').value=3;$('err').textContent='';generate();$('time').click()}
+$('sensor').onchange=$('power').oninput=()=>{repair=false;generate()}
+$('repair').onclick=()=>{stop();repair=!repair;render()}
+for(let id of ['time','freq'])$(id).onclick=()=>{spectrum=id==='freq';$('time').className=spectrum?'':'active';$('freq').className=spectrum?'active':'';draw()}
+names.forEach((name,i)=>{let b=document.createElement('button');let paths=['M0 13Q8 -4 16 12T32 12T48 12T64 12','M0 13H23L28 1L32 20L36 13H64','M0 18L15 17L26 14L39 11L52 6L64 2','M0 12Q7 1 16 12T22 15M40 12Q48 0 56 12T64 14','M0 12Q7 1 16 12T28 12H64','M0 12L6 4L9 15L14 1L19 18L23 9L29 14L34 2L38 21L42 4L49 13L52 7L58 18L64 8','M0 17H28V5H64','M0 6H10V17H16V6H32V17H38V6H54V17H60V6H64']
+ b.innerHTML='<svg viewBox="0 0 64 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="'+paths[i]+'"/></svg>'+name;b.onclick=()=>{fault=i;repair=false;generate()};$('choices').append(b)})
+function parseCSV(t){
+ let rows=t.trim().split(/\r?\n/).map(r=>r.split(',').map(x=>x.trim()))
+ if(/^[a-z]/i.test(rows[0].at(-1))&&!/^NA$/i.test(rows[0].at(-1)))rows.shift()
+ let a=rows.map(r=>r.at(-1)===''||/^NA$/i.test(r.at(-1))?null:Number(r.at(-1)))
+ if(a.length<256||a.length>8192||a.length%64||rows.some(r=>r.length>2||r.length!==rows[0].length)||a.some(x=>x!==null&&(!Number.isFinite(x)||Math.abs(x)>1e9))||a.slice(0,64).includes(null)||new Set(a.slice(0,64)).size<2)throw Error('Use 256–8192 numeric readings in complete cycles of 64 with a varied, complete first cycle. See CSV format below.')
+ return a
+}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;e.target.value=''
+ try{if(f.size>1000000)throw Error('Choose a CSV under 1 MB.')
+ const readings=parseCSV(await f.text());stop();data=readings;external=true;clean=null;repair=false;$('err').textContent='';analyze()
+ }catch(error){$('err').textContent=error.message}
+}
+function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function sample(){save('sample.csv','sample,value\n'+simulate(0,2,2,1).a.map((x,i)=>[i+1,x].join(',')).join('\n'))}
+function report(){stop();render();save('SignalGuard-report.txt',['SignalGuard AI', $('sub').textContent,$('out').textContent,$('votes').textContent+' votes',$('why').textContent,$('tip').textContent,$('result').textContent,$('bench').textContent,'Experimental. Verify suspected faults independently. Estimates use the median of the other cycles.','sample,measured,reference,preview',...data.map((x,i)=>[i+1,x,ref[i%64],repair&&i>=idx&&i<idx+64?estimate[i%64]:x].join(','))].join('\n'))}
+window.onresize=draw;generate()
+</script></html>
